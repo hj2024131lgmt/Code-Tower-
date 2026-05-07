@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tower Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center p-4">
+
+    <header class="mb-6 text-center">
+        <h1 class="text-3xl font-bold text-yellow-400">🔐 TOWER CODE</h1>
+        <p class="text-gray-400 text-sm">ID: <span class="font-mono text-yellow-300">3 11 14 21 9 18</span></p>
+    </header>
+
+    <div class="w-full max-w-xl bg-gray-800 rounded-xl p-5 shadow-xl">
+        <div class="flex gap-3 mb-5">
+            <button id="btnCodificar" class="flex-1 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 font-bold">CODIFICAR</button>
+            <button id="btnDecodificar" class="flex-1 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 font-bold">DECODIFICAR</button>
+        </div>
+
+        <textarea id="entrada" placeholder="Digite o texto ou código..." 
+            class="w-full h-28 p-3 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none mb-4"></textarea>
+
+        <div class="flex gap-3 mb-5">
+            <button id="executar" class="flex-1 py-2.5 rounded-lg bg-yellow-500 hover:bg-yellow-600 font-bold text-gray-900">GERAR</button>
+            <button id="btnApagar" class="py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 font-bold text-white">🗑️ CORRIGIR / APAGAR</button>
+        </div>
+
+        <div class="bg-gray-700 rounded-lg p-3 border border-gray-600 mb-4">
+            <p class="text-gray-400 text-sm mb-1">Resultado:</p>
+            <pre id="resultado" class="font-mono text-yellow-300 whitespace-pre-wrap min-h-[60px]"></pre>
+        </div>
+
+        <div id="areaCodigo" class="hidden bg-gray-700 rounded-lg p-3 border border-yellow-500">
+            <p class="text-gray-300 text-sm mb-2">🔑 CÓDIGO ÚNICO (4 CARACTERES):</p>
+            <div class="flex items-center gap-3">
+                <span id="codigoUnico" class="font-mono text-2xl text-yellow-400 font-bold tracking-widest">----</span>
+                <button id="btnCompartilhar" class="ml-auto px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-bold">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const alfabeto={'a':1,'b':2,'c':3,'d':4,'e':5,'f':6,'g':7,'h':8,'i':9,'j':10,'l':11,'m':12,'n':13,'o':14,'p':15,'q':16,'r':17,'s':18,'t':19,'u':20,'v':21,'x':22,'z':23,' ':' ',',':',','!':'!','.':'.','?':'?'};
+        const inv=Object.fromEntries(Object.entries(alfabeto).map(([l,c])=>[c,l]));
+        let modo='codificar';
+        const banco={};
+        const caracteres='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        // Gerar código de 4 caracteres único
+        function gerarCodigo4(){let c='';do{c='';for(let i=0;i<4;i++)c+=caracteres[Math.floor(Math.random()*caracteres.length)]}while(banco[c]);return c;}
+
+        // Trocar modo
+        document.getElementById('btnCodificar').addEventListener('click',()=>{
+            modo='codificar';document.getElementById('entrada').placeholder='Digite seu texto...';
+            document.getElementById('btnCodificar').classList.add('ring-2','ring-white');
+            document.getElementById('btnDecodificar').classList.remove('ring-2','ring-white');
+            limparTudo();
+        });
+
+        document.getElementById('btnDecodificar').addEventListener('click',()=>{
+            modo='decodificar';document.getElementById('entrada').placeholder='Digite o código de 4 letras/números...';
+            document.getElementById('btnDecodificar').classList.add('ring-2','ring-white');
+            document.getElementById('btnCodificar').classList.remove('ring-2','ring-white');
+            limparTudo();
+        });
+
+        // 🧹 FUNÇÃO: Limpar / Corrigir / Apagar tudo
+        function limparTudo(){
+            document.getElementById('entrada').value='';
+            document.getElementById('resultado').textContent='';
+            document.getElementById('areaCodigo').classList.add('hidden');
+            document.getElementById('codigoUnico').textContent='----';
+        }
+
+        // Botão Apagar / Corrigir
+        document.getElementById('btnApagar').addEventListener('click',()=>{
+            limparTudo();
+            alert('✅ Tudo apagado! Agora é só digitar novamente.');
+        });
+
+        // Executar
+        document.getElementById('executar').addEventListener('click',()=>{
+            const entrada=document.getElementById('entrada').value.trim();let res='';
+            if(modo==='codificar'){
+                const txt=entrada.toLowerCase();const nums=[];for(let l of txt)if(alfabeto[l])nums.push(alfabeto[l]);
+                const seq=nums.join('.');const cod4=gerarCodigo4();
+                banco[cod4]={texto:txt,sequencia:seq};
+                res=`📐 ID:3 11 14 21 9 18\nSEQUÊNCIA:${seq}\nMENSAGEM:${txt}`;
+                document.getElementById('codigoUnico').textContent=cod4;document.getElementById('areaCodigo').classList.remove('hidden');
+            }else{
+                const cod=entrada.toUpperCase().trim();
+                if(cod.length===4 && banco[cod]){
+                    const d=banco[cod];const letras=d.sequencia.split('.').map(n=>inv[Number(n)]||'').join('');
+                    res=`✅ DECIFRADO:\n${letras}\n\n📝 Texto original: ${d.texto}`;
+                }else if(/^\d+(\.\d+)*$/.test(entrada)){
+                    const letras=entrada.split('.').map(n=>inv[Number(n)]||'').join('');
+                    res=letras?`✅ DECIFRADO:\n${letras}`:'❌ Sequência inválida!';
+                }else{
+                    res='❌ Código inválido ou não encontrado!';
+                }
+            }
+            document.getElementById('resultado').textContent=res;
+        });
+
+        // Compartilhar
+        document.getElementById('btnCompartilhar').addEventListener('click',()=>{
+            const cod=document.getElementById('codigoUnico').textContent;
+            const txt=`🔐 TOWER CODE\nCódigo: ${cod}\nDigite esse código no modo DECODIFICAR para ler a mensagem!`;
+            navigator.share?navigator.share({title:'Mensagem Secreta',text:txt}):navigator.clipboard.writeText(txt)&&alert('📋 Código copiado: '+cod);
+        });
+
+        document.getElementById('btnCodificar').classList.add('ring-2','ring-white');
+    </script>
+</body>
+</html>
